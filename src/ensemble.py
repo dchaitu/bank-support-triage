@@ -1,6 +1,7 @@
 """
-Hybrid Ensemble: 0.45 TF-IDF + 0.55 CostWeighted BiLSTM (BO Owner).
-Blends saved baseline.joblib and neural.pt probabilities at threshold 0.75.
+Hybrid Ensemble: 0.45 TF-IDF + 0.55 8-Class CostWeighted BiLSTM (BO Owner).
+Blends saved baseline.joblib and 8-class neural.pt probabilities at threshold 0.75.
+If the neural model predicts OUT_OF_SCOPE (index 7), routes safely to HUMAN.
 Classic 2017 Kaggle step-by-step style without lambda functions.
 """
 import argparse
@@ -12,7 +13,7 @@ import numpy as np
 import pandas as pd
 import torch
 
-from neural import BiLSTMMaxPoolClassifier, QUEUES, predict_probs
+from neural import BiLSTMMaxPoolClassifier, QUEUES, QUEUES_8, predict_probs
 
 ROOT = Path(__file__).resolve().parent.parent
 BASELINE_MODEL = ROOT / "models" / "baseline.joblib"
@@ -31,7 +32,7 @@ def predict_ensemble_file(
     w_neural=DEFAULT_W_NEURAL,
     threshold=DEFAULT_THRESHOLD,
 ):
-    """Run TF-IDF + CostWeighted BiLSTM blend on input CSV and write id,queue,confidence."""
+    """Run TF-IDF + 8-Class CostWeighted BiLSTM blend on input CSV and write id,queue,confidence."""
     df = pd.read_csv(input_csv)
     texts = df["text"].fillna("").tolist()
 
@@ -43,25 +44,27 @@ def predict_ensemble_file(
     for j, q in enumerate(QUEUES):
         tfidf_probs[:, j] = tfidf_raw[:, tfidf_classes.index(q)]
 
-    # Step 2: CostWeighted BiLSTM probabilities
+    # Step 2: 8-Class CostWeighted BiLSTM probabilities (first 7 = queues, index 7 = OUT_OF_SCOPE)
     with open(NEURAL_VOCAB, encoding="utf-8") as f:
         vocab = json.load(f)
-    neural_model = BiLSTMMaxPoolClassifier(len(vocab), num_classes=len(QUEUES))
+    neural_model = BiLSTMMaxPoolClassifier(len(vocab), num_classes=len(QUEUES_8))
     neural_model.load_state_dict(torch.load(NEURAL_MODEL, map_location="cpu", weights_only=True))
-    neural_probs = predict_probs(neural_model, texts, vocab)
+    neural_probs_8 = predict_probs(neural_model, texts, vocab)
+    neural_probs_7 = neural_probs_8[:, :len(QUEUES)]
 
-    # Step 3: Weighted probability blend
-    blend_probs = w_tfidf * tfidf_probs + w_neural * neural_probs
+    # Step 3: Weighted probability blend over the 7 banking queues
+    blend_probs = w_tfidf * tfidf_probs + w_neural * neural_probs_7
 
     preds = []
     confs = []
     for i in range(len(df)):
+        neural_top = int(np.argmax(neural_probs_8[i]))
         best_idx = int(np.argmax(blend_probs[i]))
         best_prob = float(blend_probs[i][best_idx])
-        if best_prob >= threshold:
-            preds.append(QUEUES[best_idx])
-        else:
+        if QUEUES_8[neural_top] == "OUT_OF_SCOPE" or best_prob < threshold:
             preds.append("HUMAN")
+        else:
+            preds.append(QUEUES[best_idx])
         confs.append(round(best_prob, 4))
 
     out_df = pd.DataFrame({"id": df["id"], "queue": preds, "confidence": confs})
