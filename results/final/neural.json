@@ -1,0 +1,23 @@
+{
+  "name": "neural",
+  "commit": "05e77cb",
+  "tree": "dirty",
+  "time_ist": "2026-12-11 00:44",
+  "n": 3380,
+  "auto": 2699,
+  "mis": 91,
+  "fraud": 240,
+  "fraud_missed": 3,
+  "oos": 300,
+  "oos_auto": 58,
+  "humans": 681,
+  "cost": 5269.82,
+  "terms": {
+    "Fraud messages auto-routed to a wrong queue": true,
+    "Out-of-scope messages auto-routed": false,
+    "Misroutes among auto-routed messages": false,
+    "Messages auto-routed": true,
+    "Cost per 1,000 messages": true
+  },
+  "all_terms_pass": false
+}
