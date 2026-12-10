@@ -1,0 +1,5 @@
+time_ist	commit	tree	name	pred_sha256	auto	misroutes	fraud_missed	oos_auto	cost_per_1000	all_terms
+2026-12-11 00:43	05e77cb	dirty	keyword	3bb80d2e63d4	2418	547	84	9	59593	FAIL
+2026-12-11 00:44	05e77cb	dirty	baseline	95493d23d7d8	2457	39	3	17	5514	PASS
+2026-12-11 00:44	05e77cb	dirty	neural	db8c211ae981	2699	91	3	58	5270	FAIL
+2026-12-11 00:44	05e77cb	dirty	ensemble	363de7977067	2604	37	2	21	4376	PASS

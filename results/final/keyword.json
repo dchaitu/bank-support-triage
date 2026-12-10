@@ -1,0 +1,23 @@
+{
+  "name": "keyword",
+  "commit": "05e77cb",
+  "tree": "dirty",
+  "time_ist": "2026-12-11 00:43",
+  "n": 3380,
+  "auto": 2418,
+  "mis": 547,
+  "fraud": 240,
+  "fraud_missed": 84,
+  "oos": 300,
+  "oos_auto": 9,
+  "humans": 962,
+  "cost": 59592.9,
+  "terms": {
+    "Fraud messages auto-routed to a wrong queue": false,
+    "Out-of-scope messages auto-routed": true,
+    "Misroutes among auto-routed messages": false,
+    "Messages auto-routed": true,
+    "Cost per 1,000 messages": false
+  },
+  "all_terms_pass": false
+}

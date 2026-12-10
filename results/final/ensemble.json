@@ -1,0 +1,23 @@
+{
+  "name": "ensemble",
+  "commit": "05e77cb",
+  "tree": "dirty",
+  "time_ist": "2026-12-11 00:44",
+  "n": 3380,
+  "auto": 2604,
+  "mis": 37,
+  "fraud": 240,
+  "fraud_missed": 2,
+  "oos": 300,
+  "oos_auto": 21,
+  "humans": 776,
+  "cost": 4376.33,
+  "terms": {
+    "Fraud messages auto-routed to a wrong queue": true,
+    "Out-of-scope messages auto-routed": true,
+    "Misroutes among auto-routed messages": true,
+    "Messages auto-routed": true,
+    "Cost per 1,000 messages": true
+  },
+  "all_terms_pass": true
+}
