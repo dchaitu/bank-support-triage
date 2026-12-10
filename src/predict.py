@@ -1,6 +1,6 @@
 """
 Single-message triage CLI using saved model without retraining (PF Owner).
-Supports --backend ensemble (0.45 TF-IDF + 0.55 CostWeighted BiLSTM, default), baseline, and neural.
+Supports --backend ensemble (0.45 TF-IDF + 0.55 8-Class CostWeighted BiLSTM, default), baseline, and neural.
 Classic 2017 Kaggle step-by-step style without lambda functions.
 """
 import argparse
@@ -12,7 +12,7 @@ import joblib
 import numpy as np
 import torch
 
-from neural import BiLSTMMaxPoolClassifier, QUEUES, encode_text_with_len
+from neural import BiLSTMMaxPoolClassifier, QUEUES, QUEUES_8, encode_text_with_len
 
 ROOT = Path(__file__).resolve().parent.parent
 BASELINE_MODEL = ROOT / "models" / "baseline.joblib"
@@ -39,11 +39,11 @@ def get_baseline_probs(text, model_path=BASELINE_MODEL):
     return probs
 
 
-def get_neural_probs(text, model_path=NEURAL_MODEL, vocab_path=NEURAL_VOCAB):
-    """Return 7-queue probabilities from CostWeighted BiLSTM."""
+def get_neural_probs_8(text, model_path=NEURAL_MODEL, vocab_path=NEURAL_VOCAB):
+    """Return 8-class probabilities (7 queues + OUT_OF_SCOPE) from 8-Class CostWeighted BiLSTM."""
     with open(vocab_path, encoding="utf-8") as f:
         vocab = json.load(f)
-    model = BiLSTMMaxPoolClassifier(len(vocab), num_classes=len(QUEUES))
+    model = BiLSTMMaxPoolClassifier(len(vocab), num_classes=len(QUEUES_8))
     model.load_state_dict(torch.load(model_path, map_location="cpu", weights_only=True))
     model.eval()
 
@@ -66,10 +66,18 @@ def predict_message(text, backend="ensemble", threshold=None):
         probs = get_baseline_probs(text)
     elif backend == "neural":
         thr = 0.80 if threshold is None else threshold
-        probs = get_neural_probs(text)
+        probs_8 = get_neural_probs_8(text)
+        best_8 = int(np.argmax(probs_8))
+        conf_8 = float(probs_8[best_8])
+        if QUEUES_8[best_8] == "OUT_OF_SCOPE" or conf_8 < thr:
+            return "HUMAN", conf_8
+        return QUEUES_8[best_8], conf_8
     else:
         thr = 0.75 if threshold is None else threshold
-        probs = 0.45 * get_baseline_probs(text) + 0.55 * get_neural_probs(text)
+        probs_8 = get_neural_probs_8(text)
+        if QUEUES_8[int(np.argmax(probs_8))] == "OUT_OF_SCOPE":
+            return "HUMAN", float(np.max(probs_8[:len(QUEUES)]))
+        probs = 0.45 * get_baseline_probs(text) + 0.55 * probs_8[:len(QUEUES)]
 
     best_idx = int(np.argmax(probs))
     conf = float(probs[best_idx])
