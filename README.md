@@ -96,4 +96,4 @@ We used AI coding assistance for boilerplate scaffolding, 10-minute sprint check
 - CLINC150: Larson et al. (2019), "An Evaluation Dataset for Intent Classification and Out-of-Scope Prediction", EMNLP. CC BY 3.0. https://github.com/clinc/oos-eval
 - Field sample B: messages written for this project by people outside the team, with personal details removed.
 
-The files in `client/` come from the client and are used unchanged.
+The files in `client/` come from the client and are used unchanged..
