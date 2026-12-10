@@ -1,9 +1,9 @@
 day,system,savings_per_1000_Rs,savings_%,fraud_safe_%,fraud_false_alarm_%,oos_rejected_%,error_share_of_cost_%
 Day 1,keyword (Val),-54560.0,-454.7,62.2,6.1,98.0,94.8
 Day 1,baseline 0.70 (Val),5433.0,45.3,97.5,1.0,87.0,70.3
-Day 2,CostWt BiLSTM 0.80 (Val),3629.0,30.2,96.6,10.4,47.0,84.5
-Day 2,Ensemble 0.45/0.55 (Val),6811.0,56.8,98.3,1.0,90.0,60.0
-Day 2,CostWt BiLSTM 0.80 (Field A),-50167.0,-418.1,88.9,9.3,0.0,94.9
-Day 2,Ensemble 0.45/0.55 (Field A),-16633.0,-138.6,95.6,0.0,0.0,81.5
-Day 2,CostWt BiLSTM 0.80 (Field B),1000.0,8.3,100.0,28.6,50.0,90.9
-Day 2,Ensemble 0.45/0.55 (Field B),6889.0,57.4,100.0,0.0,100.0,21.7
+Day 2,CostWt BiLSTM 0.80 (Val),5212.0,43.4,97.5,5.4,86.0,66.2
+Day 2,Ensemble 0.45/0.55 (Val),-134788.0,-1123.2,21.0,93.1,19.0,98.3
+Day 2,CostWt BiLSTM 0.80 (Field A),-11156.0,-93.0,96.7,10.4,0.0,80.1
+Day 2,Ensemble 0.45/0.55 (Field A),-178.0,-1.5,98.9,0.0,0.0,50.2
+Day 2,CostWt BiLSTM 0.80 (Field B),4778.0,39.8,100.0,16.7,100.0,30.8
+Day 2,Ensemble 0.45/0.55 (Field B),6222.0,51.9,100.0,0.0,100.0,19.2
