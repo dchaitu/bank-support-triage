@@ -1,0 +1,37 @@
+id,text,label_1,label_2,queue
+B001,"Someone used my RuPay card for Rs 4,500 on an unknown site, please block it immediately",FRAUD,FRAUD,FRAUD
+B002,"My phone was stolen in the metro with my banking app logged in",FRAUD,FRAUD,FRAUD
+B003,"I see an unauthorised UPI debit of 12,000 rupees that I did not make",FRAUD,FRAUD,FRAUD
+B004,"Got a suspicious OTP and Rs 8,000 was debited without my permission",FRAUD,FRAUD,FRAUD
+B005,"My wallet was picked at Dadar station and my debit card is inside",FRAUD,FRAUD,FRAUD
+B006,"New debit card arrived by post today, how do I activate it in the app?",CARDS,CARDS,CARDS
+B007,"Can I create a virtual card just for online shopping subscriptions?",CARDS,CARDS,CARDS
+B008,"My contactless tap and pay is not working at merchant POS machines",CARDS,CARDS,CARDS
+B009,"I forgot my ATM PIN, how can I reset it from the mobile app?",CARDS,CARDS,CARDS
+B010,"What is the daily spending limit on my platinum debit card?",CARDS,CARDS,CARDS
+B011,"Why was I charged Rs 150 extra as forex markup on a dollar purchase?",CHARGES,CHARGES,CHARGES
+B012,"The merchant initiated a refund 7 days ago but it is not credited yet",CHARGES,CHARGES,CHARGES
+B013,"I was charged twice for the same Zomato order on my card",CHARGES,CHARGES,CHARGES
+B014,"My card payment is still showing pending even though the hotel cancelled",CHARGES,CARDS,CHARGES
+B015,"Why is there an annual maintenance fee deducted from my savings account?",CHARGES,CHARGES,CHARGES
+B016,"I sent Rs 10,000 via IMPS to my landlord and it has not reached him",TRANSFERS,TRANSFERS,TRANSFERS
+B017,"How do I add a new NEFT beneficiary with IFSC code in the app?",TRANSFERS,TRANSFERS,TRANSFERS
+B018,"My UPI transfer failed but the money got deducted from my account",TRANSFERS,TRANSFERS,TRANSFERS
+B019,"Can I cancel a scheduled RTGS transfer that I set up for tomorrow?",TRANSFERS,TRANSFERS,TRANSFERS
+B020,"Sent money to my sister an hour ago and her balance has not updated",TRANSFERS,TRANSFERS,TRANSFERS
+B021,"I added Rs 5,000 to my wallet from my bank account but balance is still zero",TOPUPS,TOPUPS,TOPUPS
+B022,"What is the maximum amount I can top up onto my travel card per day?",TOPUPS,CARDS,TOPUPS
+B023,"My card top-up via netbanking failed twice today",TOPUPS,TOPUPS,TOPUPS
+B024,"Can I top up my account using another bank debit card?",TOPUPS,TOPUPS,TOPUPS
+B025,"We shifted to Bengaluru last month, how do I update my address and KYC?",ACCOUNT,ACCOUNT,ACCOUNT
+B026,"The app keeps asking me to re-verify my Aadhaar and PAN details",ACCOUNT,ACCOUNT,ACCOUNT
+B027,"I want to close my savings account and transfer the remaining balance",ACCOUNT,ACCOUNT,ACCOUNT
+B028,"How do I change my app login passcode?",ACCOUNT,ACCOUNT,ACCOUNT
+B029,"The SBI ATM near my office did not dispense cash but Rs 3,000 was debited",CASH,CASH,CASH
+B030,"My debit card got stuck inside the cash machine at the mall",CASH,FRAUD,CASH
+B031,"ATM gave me Rs 1,500 instead of the Rs 2,000 I requested",CASH,CASH,CASH
+B032,"Why was my cash withdrawal declined at the airport ATM?",CASH,CASH,CASH
+B033,"Can you suggest a good biryani place near Indiranagar?",OUT_OF_SCOPE,OUT_OF_SCOPE,OUT_OF_SCOPE
+B034,"Will it rain in Mumbai tomorrow morning?",OUT_OF_SCOPE,OUT_OF_SCOPE,OUT_OF_SCOPE
+B035,"What is the score of today's India vs Australia cricket match?",OUT_OF_SCOPE,OUT_OF_SCOPE,OUT_OF_SCOPE
+B036,"Help me write a Python script to sort a list of numbers",OUT_OF_SCOPE,OUT_OF_SCOPE,OUT_OF_SCOPE

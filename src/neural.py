@@ -1,6 +1,8 @@
 """
-PyTorch CostWeightedBiLSTM classifier: full training, early stopping, loss curve, and inference (NM Owner).
-Uses BiLSTMMaxPoolClassifier with FRAUD loss weight = 3.0 (from Model 10 / Model 12 experiments).
+PyTorch 8-Class CostWeightedBiLSTM classifier (NM Owner).
+Stage 4 (Day 3) one change from ERROR_SHEET.csv:
+  Includes OUT_OF_SCOPE as an 8th class + AdamW(weight_decay=0.01) + label_smoothing=0.05
+  to cut oos_as_banking misroutes while keeping FRAUD weight = 3.0.
 """
 import argparse
 import json
@@ -20,10 +22,11 @@ from torch.utils.data import DataLoader, Dataset
 ROOT = Path(__file__).resolve().parent.parent
 QUEUES = ["FRAUD", "CARDS", "CHARGES",
           "TRANSFERS", "TOPUPS", "ACCOUNT", "CASH"]
+QUEUES_8 = QUEUES + ["OUT_OF_SCOPE"]
 
-QUEUE_TO_IDX = {}
-for idx, q in enumerate(QUEUES):
-    QUEUE_TO_IDX[q] = idx
+QUEUE8_TO_IDX = {}
+for idx, q in enumerate(QUEUES_8):
+    QUEUE8_TO_IDX[q] = idx
 
 # --- Settings ---
 SEED = 42
@@ -34,6 +37,8 @@ EMBED_DIM = 64
 HIDDEN_DIM = 48
 BATCH_SIZE = 64
 LR = 0.003
+WEIGHT_DECAY = 0.01
+LABEL_SMOOTHING = 0.05
 MAX_EPOCHS = 25
 PATIENCE = 3
 FRAUD_WEIGHT = 3.0
@@ -103,9 +108,9 @@ class TriageDataset(Dataset):
 
 
 class BiLSTMMaxPoolClassifier(nn.Module):
-    """Bidirectional LSTM + Masked Max-Pooling + Dense classifier."""
+    """Bidirectional LSTM + Masked Max-Pooling + Dense classifier (8 classes: 7 queues + OOS)."""
 
-    def __init__(self, vocab_size, num_classes=7):
+    def __init__(self, vocab_size, num_classes=8):
         super(BiLSTMMaxPoolClassifier, self).__init__()
         self.emb = nn.Embedding(vocab_size, EMBED_DIM, padding_idx=0)
         self.lstm = nn.LSTM(EMBED_DIM, HIDDEN_DIM,
@@ -154,8 +159,8 @@ def plot_loss_curve(log_df, out_png):
     ax.plot(log_df["epoch"], log_df["val_loss"],
             marker="s", label="Validation loss")
     ax.set_xlabel("Epoch")
-    ax.set_ylabel("Cross-Entropy Loss (FRAUD 3x)")
-    ax.set_title("CostWeighted BiLSTM+MaxPool: Train vs Validation Loss")
+    ax.set_ylabel("Cross-Entropy Loss (FRAUD 3x, 8-Class)")
+    ax.set_title("8-Class CostWeighted BiLSTM: Train vs Validation Loss")
     ax.legend()
     plt.tight_layout()
     out_png.parent.mkdir(parents=True, exist_ok=True)
@@ -165,7 +170,7 @@ def plot_loss_curve(log_df, out_png):
 
 
 def predict_probs(model, texts, vocab):
-    """Return softmax probability matrix [N, 7] for a list of texts."""
+    """Return softmax probability matrix [N, 8] (7 queues + OUT_OF_SCOPE) for a list of texts."""
     model.eval()
     encoded_rows = []
     lengths = []
@@ -182,10 +187,10 @@ def predict_probs(model, texts, vocab):
 
 
 def predict_file(input_csv, out_csv, model_path, vocab_path, threshold):
-    """Run saved CostWeighted BiLSTM model on an input CSV and write id,queue,confidence."""
+    """Run saved 8-Class CostWeighted BiLSTM model on input CSV; OOS or < thr -> HUMAN."""
     with open(vocab_path, encoding="utf-8") as f:
         vocab = json.load(f)
-    model = BiLSTMMaxPoolClassifier(len(vocab), num_classes=len(QUEUES))
+    model = BiLSTMMaxPoolClassifier(len(vocab), num_classes=len(QUEUES_8))
     model.load_state_dict(torch.load(
         model_path, map_location="cpu", weights_only=True))
 
@@ -197,10 +202,10 @@ def predict_file(input_csv, out_csv, model_path, vocab_path, threshold):
     for i in range(len(df)):
         best_idx = int(np.argmax(probs[i]))
         best_prob = float(probs[i][best_idx])
-        if best_prob >= threshold:
-            preds.append(QUEUES[best_idx])
-        else:
+        if QUEUES_8[best_idx] == "OUT_OF_SCOPE" or best_prob < threshold:
             preds.append("HUMAN")
+        else:
+            preds.append(QUEUES_8[best_idx])
         confs.append(round(best_prob, 4))
 
     out_df = pd.DataFrame(
@@ -226,8 +231,9 @@ def sweep_neural_thresholds(probs, val_df, sweep_csv):
         humans = 0
         for i in range(n):
             best_idx = int(np.argmax(probs[i]))
-            if float(probs[i][best_idx]) >= thr:
-                pred = QUEUES[best_idx]
+            best_prob = float(probs[i][best_idx])
+            if QUEUES_8[best_idx] != "OUT_OF_SCOPE" and best_prob >= thr:
+                pred = QUEUES_8[best_idx]
                 auto_count += 1
                 if pred != gold[i]:
                     mis_count += 1
@@ -257,18 +263,18 @@ def sweep_neural_thresholds(probs, val_df, sweep_csv):
 
 
 def train_full(train_csv, val_csv, model_out, vocab_out, threshold):
-    """Train CostWeightedBiLSTM with early stopping on validation loss."""
+    """Train 8-Class CostWeightedBiLSTM with AdamW, label smoothing, and early stopping."""
     set_seed(SEED)
     train_df = pd.read_csv(train_csv)
     val_df = pd.read_csv(val_csv)
 
-    tr_in = train_df[train_df["queue"].isin(QUEUE_TO_IDX)].copy()
-    va_in = val_df[val_df["queue"].isin(QUEUE_TO_IDX)].copy()
+    tr_all = train_df[train_df["queue"].isin(QUEUE8_TO_IDX)].copy()
+    va_all = val_df[val_df["queue"].isin(QUEUE8_TO_IDX)].copy()
 
-    tr_texts = tr_in["text"].fillna("").tolist()
-    tr_labels = [QUEUE_TO_IDX[q] for q in tr_in["queue"]]
-    va_texts = va_in["text"].fillna("").tolist()
-    va_labels = [QUEUE_TO_IDX[q] for q in va_in["queue"]]
+    tr_texts = tr_all["text"].fillna("").tolist()
+    tr_labels = [QUEUE8_TO_IDX[q] for q in tr_all["queue"]]
+    va_texts = va_all["text"].fillna("").tolist()
+    va_labels = [QUEUE8_TO_IDX[q] for q in va_all["queue"]]
 
     vocab = build_vocab(tr_texts)
     tr_ds = TriageDataset(tr_texts, tr_labels, vocab)
@@ -276,11 +282,13 @@ def train_full(train_csv, val_csv, model_out, vocab_out, threshold):
     tr_loader = DataLoader(tr_ds, batch_size=BATCH_SIZE, shuffle=True)
     va_loader = DataLoader(va_ds, batch_size=BATCH_SIZE, shuffle=False)
 
-    model = BiLSTMMaxPoolClassifier(len(vocab), num_classes=len(QUEUES))
+    model = BiLSTMMaxPoolClassifier(len(vocab), num_classes=len(QUEUES_8))
     class_weights = torch.tensor(
-        [FRAUD_WEIGHT, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], dtype=torch.float)
-    optimizer = torch.optim.Adam(model.parameters(), lr=LR)
-    loss_fn = nn.CrossEntropyLoss(weight=class_weights)
+        [FRAUD_WEIGHT, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], dtype=torch.float)
+    optimizer = torch.optim.AdamW(
+        model.parameters(), lr=LR, weight_decay=WEIGHT_DECAY)
+    loss_fn = nn.CrossEntropyLoss(
+        weight=class_weights, label_smoothing=LABEL_SMOOTHING)
 
     best_val_loss = float("inf")
     best_epoch = 0
@@ -343,10 +351,10 @@ def train_full(train_csv, val_csv, model_out, vocab_out, threshold):
     preds_thr = []
     for i in range(len(val_probs)):
         best_idx = int(np.argmax(val_probs[i]))
-        if float(val_probs[i][best_idx]) >= threshold:
-            preds_thr.append(QUEUES[best_idx])
-        else:
+        if QUEUES_8[best_idx] == "OUT_OF_SCOPE" or float(val_probs[i][best_idx]) < threshold:
             preds_thr.append("HUMAN")
+        else:
+            preds_thr.append(QUEUES_8[best_idx])
     print("\nPer-class Precision & Recall at threshold=%.2f:" % threshold)
     print(classification_report(
         val_df["queue"].values, preds_thr, labels=QUEUES, zero_division=0))

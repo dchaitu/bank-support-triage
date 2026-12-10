@@ -6,9 +6,9 @@ Run from the repository root:
 Steps (same as the notebook):
     1. normalise text: lower-case, anything not a-z or 0-9 -> space, squeeze spaces
     2. load Banking77 train and attach the client's queue
-    3. drop every copy of a text that carries two different intents (DEC-001)
+    3. drop every copy of a text that carries two different intents (DEC-002)
     4. per intent, send 15% of the unique texts to validation
-    5. drop training texts that also appear in the frozen test (DEC-002),
+    5. drop training texts that also appear in the frozen test (DEC-003),
        add data/oos_val.csv to validation, shuffle, add ids
     6. print the queue mix and save data/splits/train.csv and val.csv
     7. run the client's leak check

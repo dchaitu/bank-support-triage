@@ -1,5 +1,8 @@
 """
-Custom Business Metrics & Rupee-Cost Confusion Matrix (PF Owner)
+Unified Day 1 & Day 2 Business Metrics & Rupee-Cost Confusion Matrix (PF Owner).
+Combines Day 1 (keyword, baseline) and Day 2 (CostWt BiLSTM, Ensemble 0.45/0.55)
+across Validation, Field Sample A, and Field Sample B into one file.
+Classic 2017 Kaggle step-by-step style without lambda functions.
 """
 import argparse
 from pathlib import Path
@@ -9,11 +12,10 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parent.parent
-QUEUES = ["FRAUD", "CARDS", "CHARGES",
-          "TRANSFERS", "TOPUPS", "ACCOUNT", "CASH"]
+QUEUES = ["FRAUD", "CARDS", "CHARGES", "TRANSFERS", "TOPUPS", "ACCOUNT", "CASH"]
 
 
-def compute_custom_metrics(gold_series, pred_series, name):
+def compute_custom_metrics(gold_series, pred_series, day_label, system_name):
     """Compute bank-specific business and risk metrics from gold and predicted queues."""
     gold = list(gold_series)
     pred = list(pred_series)
@@ -55,7 +57,8 @@ def compute_custom_metrics(gold_series, pred_series, name):
     savings_1000 = 12000.0 - total_cost_1000
 
     return {
-        "system": name,
+        "day": day_label,
+        "system": system_name,
         "savings_per_1000_Rs": round(savings_1000, 0),
         "savings_%": round(savings_1000 / 12000.0 * 100.0, 1),
         "fraud_safe_%": round(fraud_safe / float(max(1, total_fraud)) * 100.0, 1),
@@ -95,8 +98,7 @@ def plot_rupee_cost_matrix(gold_series, pred_series, title, out_png):
         for c in range(len(pred_labels)):
             val = cost_matrix[r, c]
             if val > 0:
-                ax.text(c, r, str(val), ha="center",
-                        va="center", color="black", fontsize=8)
+                ax.text(c, r, str(val), ha="center", va="center", color="black", fontsize=8)
 
     plt.colorbar(im, label="Total Cost (Rs)")
     plt.tight_layout()
@@ -106,30 +108,49 @@ def plot_rupee_cost_matrix(gold_series, pred_series, title, out_png):
     print("Saved Rupee-cost matrix to %s" % out_png)
 
 
-def main():
+def run_metrics(day="all"):
+    """Run Day 1, Day 2, or unified Day 1 + Day 2 metrics and matrices."""
     val_df = pd.read_csv(ROOT / "data" / "splits" / "val.csv")
-    kw_pred = pd.read_csv(ROOT / "results" / "val" / "keyword.csv")["queue"]
-    base_pred = pd.read_csv(ROOT / "results" / "val" / "baseline.csv")["queue"]
-    neur_pred = pd.read_csv(ROOT / "results" / "val" / "neural.csv")["queue"]
+    fa_df = pd.read_csv(ROOT / "data" / "field_a.csv")
+    fb_df = pd.read_csv(ROOT / "data" / "field_b.csv")
 
-    metrics_df = pd.DataFrame([
-        compute_custom_metrics(val_df["queue"], kw_pred, "keyword"),
-        compute_custom_metrics(val_df["queue"], base_pred, "baseline (0.70)"),
-        compute_custom_metrics(
-            val_df["queue"], neur_pred, "BankingLSTM (0.80)"),
-    ])
-    out_csv = ROOT / "results" / "val" / "custom_business_metrics.csv"
-    metrics_df.to_csv(out_csv, index=False)
-    print(metrics_df.to_string(index=False))
-    print("\nSaved custom business metrics to %s" % out_csv)
+    rows = []
 
-    plot_rupee_cost_matrix(
-        val_df["queue"],
-        neur_pred,
-        "BankingLSTM Rupee-Cost Matrix on Validation (Rs)",
-        ROOT / "docs" / "rupee_cost_matrix.png",
-    )
+    if day in ("1", "all"):
+        kw_pred = pd.read_csv(ROOT / "results" / "val" / "keyword.csv")["queue"]
+        base_pred = pd.read_csv(ROOT / "results" / "val" / "baseline.csv")["queue"]
+        rows.append(compute_custom_metrics(val_df["queue"], kw_pred, "Day 1", "keyword (Val)"))
+        rows.append(compute_custom_metrics(val_df["queue"], base_pred, "Day 1", "baseline 0.70 (Val)"))
+        plot_rupee_cost_matrix(val_df["queue"], kw_pred, "Day 1 Keyword Router Rupee-Cost Matrix (Rs)", ROOT / "docs" / "rupee_cost_matrix_keyword.png")
+        plot_rupee_cost_matrix(val_df["queue"], base_pred, "Day 1 TF-IDF Baseline (0.70) Rupee-Cost Matrix (Rs)", ROOT / "docs" / "rupee_cost_matrix_baseline.png")
+
+    if day in ("2", "all"):
+        neur_val = pd.read_csv(ROOT / "results" / "val" / "neural.csv")["queue"]
+        ens_val = pd.read_csv(ROOT / "results" / "val" / "ensemble.csv")["queue"]
+        neur_fa = pd.read_csv(ROOT / "results" / "field" / "a_neural.csv")["queue"]
+        ens_fa = pd.read_csv(ROOT / "results" / "field" / "a_ensemble.csv")["queue"]
+        neur_fb = pd.read_csv(ROOT / "results" / "field" / "b_neural.csv")["queue"]
+        ens_fb = pd.read_csv(ROOT / "results" / "field" / "b_ensemble.csv")["queue"]
+
+        rows.append(compute_custom_metrics(val_df["queue"], neur_val, "Day 2", "CostWt BiLSTM 0.80 (Val)"))
+        rows.append(compute_custom_metrics(val_df["queue"], ens_val, "Day 2", "Ensemble 0.45/0.55 (Val)"))
+        rows.append(compute_custom_metrics(fa_df["queue"], neur_fa, "Day 2", "CostWt BiLSTM 0.80 (Field A)"))
+        rows.append(compute_custom_metrics(fa_df["queue"], ens_fa, "Day 2", "Ensemble 0.45/0.55 (Field A)"))
+        rows.append(compute_custom_metrics(fb_df["queue"], neur_fb, "Day 2", "CostWt BiLSTM 0.80 (Field B)"))
+        rows.append(compute_custom_metrics(fb_df["queue"], ens_fb, "Day 2", "Ensemble 0.45/0.55 (Field B)"))
+
+        plot_rupee_cost_matrix(val_df["queue"], ens_val, "Day 2 Ensemble (0.45/0.55) Rupee-Cost Matrix — Val (Rs)", ROOT / "docs" / "rupee_cost_matrix.png")
+        plot_rupee_cost_matrix(fb_df["queue"], ens_fb, "Day 2 Ensemble (0.45/0.55) Rupee-Cost Matrix — Field B (Rs)", ROOT / "docs" / "rupee_cost_matrix_day2_field_b.png")
+
+    out_df = pd.DataFrame(rows)
+    out_csv = ROOT / "results" / "val" / "business_metrics_all.csv"
+    out_df.to_csv(out_csv, index=False)
+    print("\n" + out_df.to_string(index=False))
+    print("\nSaved unified Day 1 & Day 2 metrics to %s" % out_csv)
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--day", choices=["1", "2", "all"], default="all")
+    args = parser.parse_args()
+    run_metrics(args.day)

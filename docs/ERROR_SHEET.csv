@@ -1,1 +1,31 @@
 id,text,gold_queue,predicted_queue,confidence,cause_tag,note,reviewer
+VA00384,Where is my top-up generated from?,ACCOUNT,TOPUPS,0.9945,two_queues,Could plausibly belong to either queue per queues.md,BO+NM
+VA01243,How do I top up?,TRANSFERS,TOPUPS,0.9786,too_short,Short message with overlapping banking keywords,BO+NM
+VA01142,My transfer seems to be too expensive.,CHARGES,TRANSFERS,0.9775,two_queues,Overlapping banking phrasing between two queues,BO+NM
+VA00230,How can my boss pay me directly to the card?,TRANSFERS,CARDS,0.9647,two_queues,Overlapping banking phrasing between two queues,BO+NM
+VA00580,How can I link my bank to my top up account?,TRANSFERS,TOPUPS,0.9548,two_queues,Could plausibly belong to either queue per queues.md,BO+NM
+VA00349,I made a transfer and the person I transferred the money to didn't receive the right amount? Why did this happen and how do I get the rest of the money to them?,CHARGES,TRANSFERS,0.9479,negation,Negation/inability shifts intent between queues,BO+NM
+VA01564,i entered my pin in wrong and got it frozen. how many tries do i have,CASH,CARDS,0.9445,two_queues,Overlapping banking phrasing between two queues,BO+NM
+VA01259,how much does a card cost and why do you charge me,CARDS,CHARGES,0.941,two_queues,Overlapping banking phrasing between two queues,BO+NM
+VA01927,Where can i top my card for free?,CHARGES,CARDS,0.9342,two_queues,Overlapping banking phrasing between two queues,BO+NM
+VA00665,Can you tell me the status of my new card?,FRAUD,CARDS,0.9265,fraud_signal_missed,Fraud-mapped intent routed to non-fraud queue,BO+NM
+VA01583,how many countries in the world are democracies,OUT_OF_SCOPE,ACCOUNT,0.9199,oos_as_banking,Non-banking message auto-routed with high confidence,BO+NM
+VA01027,where do eggs come from,OUT_OF_SCOPE,ACCOUNT,0.8933,oos_as_banking,Non-banking message auto-routed with high confidence,BO+NM
+VA00361,where do black holes come from,OUT_OF_SCOPE,ACCOUNT,0.8925,oos_as_banking,Non-banking message auto-routed with high confidence,BO+NM
+VA00557,how long will it take me to pay off my card if i pay an extra $50 a month over the minimum,OUT_OF_SCOPE,CARDS,0.8797,oos_as_banking,Non-banking message auto-routed with high confidence,BO+NM
+VA01976,What was the cause for my card to be declined?,CASH,CARDS,0.8783,two_queues,Overlapping banking phrasing between two queues,BO+NM
+VA01223,"I desperately need to top-up my card, so why is it being declined? Can you solve this for me? I need to use my card immediately!",TOPUPS,CARDS,0.8487,two_queues,Could plausibly belong to either queue per queues.md,BO+NM
+VA01316,I withdraw money abroad but I didn't get the right amount.,CHARGES,CASH,0.8389,negation,Negation/inability shifts intent between queues,BO+NM
+VA00820,does our bank have free notary,OUT_OF_SCOPE,CHARGES,0.8331,oos_as_banking,Non-banking message auto-routed with high confidence,BO+NM
+VA01970,I noticed that there's a payment on my card that's pending.,CHARGES,FRAUD,0.8251,two_queues,Could plausibly belong to either queue per queues.md,BO+NM
+VA01623,Is there an allowance on cards?,CHARGES,CARDS,0.8215,two_queues,Overlapping banking phrasing between two queues,BO+NM
+VA00984,where does cannabis originate from,OUT_OF_SCOPE,ACCOUNT,0.8145,oos_as_banking,Non-banking message auto-routed with high confidence,BO+NM
+VA00821,what were the top stories this week,OUT_OF_SCOPE,TOPUPS,0.8054,oos_as_banking,Non-banking message auto-routed with high confidence,BO+NM
+VA00211,"Hello I am unable to exchange the crypto currency through the app, i am very keen to buy. Please let me know the issue.    interested buying crypto currency but i am unable to purchase it through the application,i do want to do the exchange, Could you please let me know what is the problem?",TRANSFERS,CHARGES,0.7997,negation,Negation/inability shifts intent between queues,BO+NM
+VA00937,"Hey, I tried to withdraw some cash earlier and it's saying it's pending? Will I be charged for this?",CASH,CHARGES,0.7767,two_queues,Could plausibly belong to either queue per queues.md,BO+NM
+VA00175,What form of payments can I use for topping up?,TOPUPS,CHARGES,0.7737,two_queues,Overlapping banking phrasing between two queues,BO+NM
+VA01833,Can I use my card in Austria?,ACCOUNT,CARDS,0.769,two_queues,Overlapping banking phrasing between two queues,BO+NM
+VA00247,There should be a cash withdrawal that I haven't seen yet.,CASH,FRAUD,0.7673,two_queues,Could plausibly belong to either queue per queues.md,BO+NM
+VA00302,I have duplicated transactions on my statement,CHARGES,FRAUD,0.7502,two_queues,Overlapping banking phrasing between two queues,BO+NM
+VA01242,I would like to know why a withdraw I made for some cash shows up as pending.,CASH,CHARGES,0.9913,two_queues,Could plausibly belong to either queue per queues.md,BO+NM
+VA01038,I'm getting an error when trying to make a payment. I want to purchase a flat but my mortgage payment needs to go through. Can you help me?,TRANSFERS,CHARGES,0.9898,two_queues,Overlapping banking phrasing between two queues,BO+NM

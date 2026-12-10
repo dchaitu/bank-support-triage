@@ -105,5 +105,5 @@ Done together with the Neural Model Owner.
 
 | Decision | Entry in `docs/DECISIONS.md` | Owner |
 |---|---|---|
-| Drop every copy of a text that carries two different intents (1 text, 2 rows) | DEC-001 | Chaitanya |
-| Drop the 22 training texts that also appear in the frozen test; leave validation unchanged | DEC-002 | Chaitanya |
+| Drop every copy of a text that carries two different intents (1 text, 2 rows) | DEC-002 | Chaitanya |
+| Drop the 22 training texts that also appear in the frozen test; leave validation unchanged | DEC-003 | Chaitanya |
